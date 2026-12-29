@@ -1,0 +1,112 @@
+
+#include <stdio.h>
+#include <string.h>
+#include <ctype.h>
+
+char key[5][5];
+
+void generateKey(char *word)
+{
+    int used[26] = {0}, k = 0;
+    used['J' - 'A'] = 1;
+
+    for (int i = 0; word[i]; i++)
+    {
+        char ch = toupper(word[i]);
+        if (ch == 'J') ch = 'I';
+
+        if (isalpha(ch) && !used[ch - 'A'])
+        {
+            key[k / 5][k % 5] = ch;
+            used[ch - 'A'] = 1;
+            k++;
+        }
+    }
+
+    for (int i = 0; i < 26; i++)
+    {
+        if (!used[i])
+        {
+            key[k / 5][k % 5] = 'A' + i;
+            k++;
+        }
+    }
+}
+
+void encrypt(char *text)
+{
+    char str[200], result[200];
+    int n = 0, r = 0;
+
+    for (int i = 0; text[i]; i++)
+    {
+        if (isalpha(text[i]))
+        {
+            char ch = toupper(text[i]);
+            str[n++] = (ch == 'J') ? 'I' : ch;
+        }
+    }
+
+    for (int i = 0; i < n; i += 2)
+    {
+        char a = str[i];
+        char b = (i + 1 >= n || a == str[i + 1])
+                 ? 'X' : str[i + 1];
+
+        int r1, c1, r2, c2;
+
+        for (int x = 0; x < 5; x++)
+            for (int y = 0; y < 5; y++)
+            {
+                if (key[x][y] == a)
+                    r1 = x, c1 = y;
+                if (key[x][y] == b)
+                    r2 = x, c2 = y;
+            }
+
+        if (r1 == r2)
+        {
+            result[r++] = key[r1][(c1 + 1) % 5];
+            result[r++] = key[r2][(c2 + 1) % 5];
+        }
+        else if (c1 == c2)
+        {
+            result[r++] = key[(r1 + 1) % 5][c1];
+            result[r++] = key[(r2 + 1) % 5][c2];
+        }
+        else
+        {
+            result[r++] = key[r1][c2];
+            result[r++] = key[r2][c1];
+        }
+    }
+
+    result[r] = '\0';
+    printf("Encrypted Text: %s\n", result);
+}
+
+int main()
+{
+    char keyword[100], text[200];
+
+    printf("Enter Keyword: ");
+    scanf("%99s", keyword);
+
+    printf("Enter Plaintext: ");
+    scanf("%199s", text);
+
+    generateKey(keyword);
+
+    printf("\nKey Matrix:\n");
+
+    for (int i = 0; i < 5; i++)
+    {
+        for (int j = 0; j < 5; j++)
+            printf("%c ", key[i][j]);
+        printf("\n");
+    }
+
+    encrypt(text);
+
+    return 0;
+}
