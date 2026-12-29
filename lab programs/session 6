@@ -1,0 +1,56 @@
+
+#include <stdio.h>
+#include <string.h>
+#include <ctype.h>
+
+int main()
+{
+    char text[100];
+    int a, b, i, c, p, inv;
+
+    printf("Enter Ciphertext: ");
+    scanf("%99s", text);
+
+    printf("\nPossible Decrypted Texts:\n");
+
+    for (a = 1; a < 26; a++)
+    {
+        inv = 0;
+
+        for (i = 1; i < 26; i++)
+        {
+            if ((a * i) % 26 == 1)
+            {
+                inv = i;
+                break;
+            }
+        }
+
+        if (inv == 0)
+            continue;
+
+        for (b = 0; b < 26; b++)
+        {
+            // B is assumed to represent E
+            if ((a * 4 + b) % 26 != 1)
+                continue;
+
+            // U is assumed to represent T
+            if ((a * 19 + b) % 26 != 20)
+                continue;
+
+            printf("a = %d, b = %d : ", a, b);
+
+            for (i = 0; text[i] != '\0'; i++)
+            {
+                c = toupper(text[i]) - 'A';
+                p = (inv * (c - b + 26)) % 26;
+                printf("%c", p + 'A');
+            }
+
+            printf("\n");
+        }
+    }
+
+    return 0;
+}
