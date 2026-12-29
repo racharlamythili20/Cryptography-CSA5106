@@ -1,0 +1,39 @@
+
+#include <stdio.h>
+#include <string.h>
+#include <ctype.h>
+
+int main()
+{
+    char text[100], key[27];
+    int i;
+
+    printf("Enter Plaintext: ");
+    scanf("%99s", text);
+
+    printf("Enter 26-letter Key: ");
+    scanf("%26s", key);
+
+    if (strlen(key) != 26)
+    {
+        printf("Invalid Key");
+        return 0;
+    }
+
+    printf("Encrypted Text: ");
+
+    for (i = 0; i < 26; i++)
+        key[i] = toupper(key[i]);
+
+    for (i = 0; i < strlen(text); i++)
+    {
+        char ch = toupper(text[i]);
+
+        if (ch >= 'A' && ch <= 'Z')
+            printf("%c", key[ch - 'A']);
+    }
+
+    printf("\n");
+
+    return 0;
+}
